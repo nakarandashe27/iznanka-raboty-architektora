@@ -8,8 +8,13 @@ const fullscreenButton = document.querySelector('#fullscreen');
 const slideStatus = document.querySelector('#slide-status');
 const headings = slides.map(slide => slide.querySelector('h1,h2'));
 const waveContainers = '.speaker-profile, .interlude, #questions, #replay';
-const marks = document.querySelector('#slide-marks');
-for (const slide of slides.slice(1)) slide.prepend(marks.content.cloneNode(true));
+const headerTemplate = document.querySelector('#slide-header');
+for (const slide of slides.slice(1)) {
+  const header = headerTemplate.content.firstElementChild.cloneNode(true);
+  const sectionName = slide.querySelector(':scope > .slide-section-name');
+  if (sectionName) header.prepend(sectionName);
+  slide.prepend(header);
+}
 const slideWave = createSlideTransition(stage);
 
 stage.querySelectorAll(waveContainers).forEach(slide => {
