@@ -131,7 +131,13 @@ h1, h2 { font: 745 5.4cqw/1.07 var(--heading); letter-spacing: -.055em; }
   right: var(--pad);
   display: flex;
   align-items: center;
-  gap: .9cqw;
+  gap: .72cqw;
+}
+.slide-marks .brand-divider {
+  width: max(1px, .085cqw);
+  height: var(--brand-height);
+  background: var(--muted);
+  opacity: .52;
 }
 .slide:not([data-tone="paper"]) .slide-marks img { filter: brightness(0) invert(1); }
 
@@ -435,7 +441,7 @@ h1, h2 { font: 745 5.4cqw/1.07 var(--heading); letter-spacing: -.055em; }
     .slide { --pad: 6cqw; position: relative; min-height: calc(100dvh - var(--toolbar-space)); }
     .sea { top: auto; height: 80cqw; }
     .cover .masthead { --brand-height: 4.7cqw; height: 16cqw; gap: 2.5cqw; }
-    .slide-marks { --brand-height: 3.55cqw; top: 5.2cqw; gap: 2cqw; }
+    .slide-marks { --brand-height: 3.55cqw; top: 5.2cqw; gap: 1.65cqw; }
     .kast-brand { gap: 1.45cqw; }
     .kast-brand p { font-size: 2.48cqw; }
     .school-brand { gap: 1.2cqw; padding-left: 2.5cqw; }
