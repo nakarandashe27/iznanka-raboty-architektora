@@ -27,22 +27,30 @@
 
   function printWord(word, width, height) {
     const mask = surface(width, height).getContext('2d', { willReadFrequently: true });
-    setWord(mask, word, 5, 6, width - 10, height - 12, '#fff');
-    const pixels = mask.getImageData(0, 0, width, height).data;
     const stamp = surface(width, height);
     const ctx = stamp.getContext('2d');
-    ctx.fillStyle = color('--fold-ink');
-    ctx.font = 'bold 9px Consolas, monospace';
+    const ink = color('--fold-ink');
+    setWord(mask, word, 5, 6, width - 10, height - 12, ink);
+    const pixels = mask.getImageData(0, 0, width, height).data;
+
+    // Keep the letter silhouette visible even when individual glyphs are too small to resolve.
+    ctx.globalAlpha = .46;
+    ctx.drawImage(mask.canvas, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = ink;
+    ctx.font = 'bold 15px Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const alphabet = '%#@M=+*#';
-    for (let y = 4; y < height; y += 7) {
-      for (let x = 4; x < width; x += 6) {
-        if (pixels[(y * width + x) * 4 + 3] < 80) continue;
+    const alphabet = '#@M%';
+    for (let y = 6; y < height; y += 11) {
+      for (let x = 6; x < width; x += 9) {
+        if (pixels[(y * width + x) * 4 + 3] < 145) continue;
         const tone = .5 + .5 * Math.sin(x * .021 + y * .039 + 1.7 * Math.sin(x * .009));
-        ctx.fillText(alphabet[Math.min(7, Math.floor(tone * 8))], x, y);
+        ctx.fillText(alphabet[Math.min(alphabet.length - 1, Math.floor(tone * alphabet.length))], x, y);
       }
     }
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(mask.canvas, 0, 0);
     return stamp;
   }
 
@@ -51,14 +59,14 @@
     const paper = sheet.getContext('2d');
     paper.fillStyle = color('--fold-orange');
     paper.fillRect(0, 0, sheet.width, sheet.height);
-    paper.drawImage(printWord(prefix, 690, 250), 38, 20);
+    paper.drawImage(printWord(prefix, 714, 264), 26, 13);
 
     // Adjacent faces share a crease. Each strip samples the same printed sheet.
     const creases = [
       { source: 0, x: 0, top: 38, bottom: 249 },
-      { source: 217, x: 120, top: 7, bottom: 220 },
-      { source: 451, x: 244, top: 32, bottom: 248 },
-      { source: 766, x: 389, top: 0, bottom: 222 }
+      { source: 217, x: 138, top: 7, bottom: 220 },
+      { source: 451, x: 282, top: 32, bottom: 248 },
+      { source: 766, x: 447, top: 0, bottom: 222 }
     ];
     ctx.fillStyle = color('--fold-shadow');
     for (let face = 0; face < creases.length - 1; face++) {

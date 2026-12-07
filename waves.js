@@ -85,25 +85,29 @@ function createWaterSurface() {
   return { touch, release, advance, heightAt, reset };
 }
 
-// Draw the poster's blue field in the same coordinates as the water model.
+// Draw the ASCII field in the same coordinates as the water model.
 function createWave(canvas) {
   const slide = canvas.closest('.slide');
+  const task = slide.classList.contains('task-slide');
+  const rows = task ? 24 : 31;
+  const columns = task ? 75 : 112;
+  const glyphSize = task ? 36 : 22;
   const ctx = canvas.getContext('2d');
   const water = createWaterSurface();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const atlas = document.createElement('canvas');
-  const glyphs = ['/', '\\', '='];
+  const glyphs = ['/', '\\', '=', '+'];
   const toneCount = 8;
   const tile = 32;
   atlas.width = glyphs.length * tile;
   atlas.height = toneCount * tile;
   const ink = atlas.getContext('2d');
-  ink.fillStyle = getComputedStyle(slide).getPropertyValue('--wave-blue');
+  ink.fillStyle = getComputedStyle(slide).getPropertyValue(task ? '--accent-orange' : '--wave-blue');
   ink.font = '650 24px Consolas, monospace';
   ink.textAlign = 'center';
   ink.textBaseline = 'middle';
   for (let tone = 0; tone < toneCount; tone++) {
-    ink.globalAlpha = .14 + tone * .052;
+    ink.globalAlpha = .14 + tone * (task ? .09 : .052);
     glyphs.forEach((glyph, i) => ink.fillText(glyph, (i + .5) * tile, (tone + .5) * tile));
   }
 
@@ -113,18 +117,21 @@ function createWave(canvas) {
 
   function paint() {
     ctx.clearRect(0, 0, 1600, 900);
-    for (let row = 0; row < 31; row++) {
-      const depth = row / 30;
-      for (let column = 0; column < 112; column++) {
-        const progress = column / 106;
+    for (let row = 0; row < rows; row++) {
+      const depth = row / (rows - 1);
+      for (let column = 0; column < columns; column++) {
+        const progress = column / (columns - 6);
         const phase = progress * 5.4 + depth * 4.65 + time * .24;
         const slope = Math.cos(phase);
         const x = progress * 1690 - 57 + 51 * Math.sin(phase);
-        const y = 665 + Math.sin(phase) * (105 + 32 * Math.sin(progress * 3.8)) + depth * 166 - 183 * progress;
+        const y = task
+          ? 735 - 100 * Math.cos((progress - .5) * 7) + Math.sin(phase) * 59 + depth * 176
+          : 665 + Math.sin(phase) * (105 + 32 * Math.sin(progress * 3.8)) + depth * 166 - 183 * progress;
         const bend = water.heightAt(x, y);
-        const glyph = Math.abs(slope) < .20 ? 2 : slope > 0 ? 1 : 0;
+        const glyph = task && (column + row * 3) % 11 === 0 ? 3 : Math.abs(slope) < .20 ? 2 : slope > 0 ? 1 : 0;
         const tone = Math.round((.5 + .5 * Math.cos(phase + .7)) * (toneCount - 1));
-        ctx.drawImage(atlas, glyph * tile, tone * tile, tile, tile, x - 11 - bend * .32, y - 11 + bend, 22, 22);
+        ctx.drawImage(atlas, glyph * tile, tone * tile, tile, tile,
+          x - glyphSize / 2 - bend * .32, y - glyphSize / 2 + bend, glyphSize, glyphSize);
       }
     }
   }
