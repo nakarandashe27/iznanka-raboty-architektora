@@ -8,6 +8,9 @@ const fullscreenButton = document.querySelector('#fullscreen');
 const slideStatus = document.querySelector('#slide-status');
 const headings = slides.map(slide => slide.querySelector('h1,h2'));
 const waveContainers = '.speaker-profile, .interlude, #questions, #replay';
+const marks = document.querySelector('#slide-marks');
+for (const slide of slides.slice(1)) slide.prepend(marks.content.cloneNode(true));
+const slideWave = createSlideTransition(stage);
 
 stage.querySelectorAll(waveContainers).forEach(slide => {
   const canvas = document.createElement('canvas');
@@ -29,10 +32,17 @@ headings.forEach((heading, index) => {
 let current = -1;
 function showSlide(index) {
   if (index === current) return;
+  slideWave.finish();
   const previous = slides[current];
+  const incoming = slides[index];
+  const backwards = index < current;
+  const animate = previous && slideWave.enabled();
   const restoreFocus = previous?.contains(document.activeElement);
-  stopPlayback.get(previous)?.forEach(stop => stop());
-  slides.forEach((slide, position) => { slide.hidden = position !== index; });
+  const releasePrevious = () => stopPlayback.get(previous)?.forEach(stop => stop());
+  document.querySelector('#demo-view[open]')?.close();
+  if (animate) previous.querySelectorAll('video').forEach(video => video.pause());
+  else releasePrevious();
+  slides.forEach(slide => { slide.hidden = slide !== incoming && !(animate && slide === previous); });
   current = index;
   jump.selectedIndex = index;
   prev.disabled = index === 0;
@@ -40,6 +50,7 @@ function showSlide(index) {
   slideStatus.textContent = `Слайд ${jump.options[index].text}`;
   if (restoreFocus) headings[index].focus({ preventScroll: true });
   if (matchMedia('(max-width: 650px) and (orientation: portrait)').matches) window.scrollTo(0, 0);
+  if (animate) slideWave.play(previous, incoming, backwards, releasePrevious);
   waves.forEach(wave => wave.sync());
 }
 
