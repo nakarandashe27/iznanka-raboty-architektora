@@ -300,7 +300,7 @@ h1, h2 { font: 745 5.4cqw/1.07 var(--heading); letter-spacing: -.055em; }
 .resource-cards strong { max-width: 20cqw; font-size: 1.46cqw; line-height: 1.2; }
 .case-credit { --qr-size: 66px; justify-content: flex-start; margin-top: .35cqw; }
 .case-credit a { display: flex; align-items: center; gap: .85cqw; padding: .5cqw .85cqw .5cqw .5cqw; text-align: left; }
-.case-credit img { flex: none; padding: 0; image-rendering: pixelated; }
+.case-credit img { flex: none; padding: 0; border-radius: 8px; image-rendering: pixelated; }
 .case-credit strong { display: block; max-width: none; font-size: max(.85rem, 1.25cqw); }
 .case-credit small { display: block; margin-top: .3em; color: var(--muted); font-size: max(.75rem, 1cqw); }
 .slide.intensive {
