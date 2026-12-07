@@ -224,7 +224,7 @@ function createSlideTransition(stage) {
     clear = null;
   }
 
-  function play(outgoing, incoming, backwards, onFinish) {
+  function play(outgoing, incoming, fromRight, onFinish) {
     outgoing.classList.add('is-outgoing');
     outgoing.inert = true;
     incoming.classList.add('is-incoming');
@@ -245,7 +245,7 @@ function createSlideTransition(stage) {
     };
 
     const start = performance.now();
-    const direction = backwards ? -1 : 1;
+    const direction = fromRight ? -1 : 1;
 
     function render(now) {
       const progress = Math.max(0, (now - start) / duration);
@@ -255,8 +255,8 @@ function createSlideTransition(stage) {
       const head = -100 + (width + 200) * sweep;
       const spread = 112 + 80 * strength;
       const edge = y => head + strength * (89 * Math.sin(y / 148 + progress * 3.2) + 32 * Math.sin(y / 66 - progress * 4));
-      const screenX = x => backwards ? width - x : x;
-      const anchor = backwards ? 100 : 0;
+      const screenX = x => fromRight ? width - x : x;
+      const anchor = fromRight ? 100 : 0;
       const points = [`${anchor}% 0%`];
       for (let row = 0; row <= 36; row++) {
         const x = screenX(edge(height * row / 36));
@@ -276,7 +276,7 @@ function createSlideTransition(stage) {
         wash.addColorStop(.88, `rgb(255 215 160 / ${.26 * strength})`);
         wash.addColorStop(1, 'transparent');
         ctx.fillStyle = wash;
-        ctx.fillRect(x - (backwards ? spread * .42 : spread), y, spread * 1.42, 13);
+        ctx.fillRect(x - (fromRight ? spread * .42 : spread), y, spread * 1.42, 13);
       }
 
       for (let row = 0; row < 53; row++) {

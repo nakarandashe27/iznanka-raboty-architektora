@@ -40,7 +40,7 @@ function showSlide(index) {
   slideWave.finish();
   const previous = slides[current];
   const incoming = slides[index];
-  const backwards = index < current;
+  const fromRight = index > current;
   const animate = previous && slideWave.enabled();
   const restoreFocus = previous?.contains(document.activeElement);
   const releasePrevious = () => stopPlayback.get(previous)?.forEach(stop => stop());
@@ -55,7 +55,7 @@ function showSlide(index) {
   slideStatus.textContent = `Слайд ${jump.options[index].text}`;
   if (restoreFocus) headings[index].focus({ preventScroll: true });
   if (matchMedia('(max-width: 650px) and (orientation: portrait)').matches) window.scrollTo(0, 0);
-  if (animate) slideWave.play(previous, incoming, backwards, releasePrevious);
+  if (animate) slideWave.play(previous, incoming, fromRight, releasePrevious);
   waves.forEach(wave => wave.sync());
 }
 
