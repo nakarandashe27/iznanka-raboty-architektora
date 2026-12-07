@@ -50,8 +50,11 @@ document.querySelectorAll('.inline-demo').forEach(button => {
 demo.addEventListener('close', () => demo.querySelector('iframe')?.remove());
 
 const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
-document.querySelectorAll('.route-list a, .resource-cards a').forEach(card => {
+document.querySelectorAll('.recording, .competition-views figure, .chapter-media').forEach(card => card.classList.add('media-card'));
+document.querySelectorAll('.route-list a, .resource-cards a, .media-card').forEach(card => {
   const slide = card.closest('.slide');
+  const video = card.querySelector('video');
+  const tilt = card.classList.contains('media-card') ? 0.6 : 1;
   let bounds;
   let targetX = 0;
   let targetY = 0;
@@ -65,18 +68,18 @@ document.querySelectorAll('.route-list a, .resource-cards a').forEach(card => {
     frame = 0;
     bounds = null;
     targetX = targetY = x = y = 0;
-    card.classList.remove('card-tilt');
+    card.classList.remove('card-tilt', 'is-pressed');
     for (const name of ['--tilt-x', '--tilt-y', '--tilt-light-x', '--tilt-light-y']) card.style.removeProperty(name);
   }
 
   function animate(now) {
-    if (slide.hidden || slide.inert || reduceMotion.matches) return reset();
+    if (slide.hidden || slide.inert || card.hidden || video?.controls || reduceMotion.matches) return reset();
     const follow = 1 - Math.exp(-Math.max(1, now - previousTime) / 53);
     previousTime = now;
     x += (targetX - x) * follow;
     y += (targetY - y) * follow;
-    card.style.setProperty('--tilt-x', `${-y * 7}deg`);
-    card.style.setProperty('--tilt-y', `${x * 9}deg`);
+    card.style.setProperty('--tilt-x', `${-y * 7 * tilt}deg`);
+    card.style.setProperty('--tilt-y', `${x * 9 * tilt}deg`);
     card.style.setProperty('--tilt-light-x', `${(x + 1) * 50}%`);
     card.style.setProperty('--tilt-light-y', `${(y + 1) * 50}%`);
     if (Math.abs(targetX - x) + Math.abs(targetY - y) > .005) frame = requestAnimationFrame(animate);
@@ -90,8 +93,8 @@ document.querySelectorAll('.route-list a, .resource-cards a').forEach(card => {
     frame = requestAnimationFrame(animate);
   }
 
-  card.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch' || reduceMotion.matches || !finePointer.matches) return;
+  function followPointer(event) {
+    if (event.pointerType === 'touch' || reduceMotion.matches || !finePointer.matches || video?.controls) return;
     if (!bounds) {
       const box = card.getBoundingClientRect();
       bounds = { x: box.left + scrollX, y: box.top + scrollY, width: box.width, height: box.height };
@@ -100,7 +103,7 @@ document.querySelectorAll('.route-list a, .resource-cards a').forEach(card => {
     targetX = Math.max(-1, Math.min(1, (event.pageX - bounds.x) / bounds.width * 2 - 1));
     targetY = Math.max(-1, Math.min(1, (event.pageY - bounds.y) / bounds.height * 2 - 1));
     resume();
-  });
+  }
 
   function settle() {
     if (!bounds) return;
@@ -109,8 +112,21 @@ document.querySelectorAll('.route-list a, .resource-cards a').forEach(card => {
     resume();
   }
 
-  card.addEventListener('pointerleave', settle);
-  card.addEventListener('pointercancel', settle);
+  function releasePress() {
+    card.classList.remove('is-pressed');
+  }
+
+  card.addEventListener('pointerenter', followPointer);
+  card.addEventListener('pointermove', followPointer);
+  card.addEventListener('pointerdown', event => {
+    if (event.isPrimary && event.button === 0 && !reduceMotion.matches && !video?.controls) {
+      card.classList.add('is-pressed');
+    }
+  });
+  card.addEventListener('pointerup', releasePress);
+  card.addEventListener('pointerleave', () => { releasePress(); settle(); });
+  card.addEventListener('pointercancel', reset);
+  video?.addEventListener('play', reset);
   window.addEventListener('hashchange', reset);
   reduceMotion.addEventListener('change', reset);
 });

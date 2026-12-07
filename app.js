@@ -118,6 +118,10 @@ function connectMovie(movie) {
     });
   });
 
+  video.addEventListener('click', () => {
+    if (!play.hidden) play.click();
+  });
+
   play.addEventListener('click', async () => {
     const request = ++attempt;
     message.hidden = true;
